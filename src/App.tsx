@@ -38,7 +38,105 @@ function matches(company: LeaderboardCompany, query: string): boolean {
   return haystack.includes(query);
 }
 
-function App() {
+function docsSourcePath(configPath: string): string {
+  const directory = configPath.split("/").slice(0, -1).join("/");
+  return directory ? `../source-repo/${directory}` : "../source-repo";
+}
+
+function MigrationGuide() {
+  const repo = new URLSearchParams(window.location.search).get("repo") ?? "";
+  const company = payload.companies.find((row) => row.repo === repo);
+
+  if (!company) {
+    return (
+      <main className="shell guideShell">
+        <header className="topbar">
+          <a className="brand" href="/" aria-label="Margin leaderboard home">
+            <span className="brandMark">M/</span>
+            <span>Margin</span>
+          </a>
+        </header>
+        <section className="guidePanel">
+          <p className="eyebrow">Migration guide</p>
+          <h1>Repository not found</h1>
+          <p className="lede">This standalone guide only includes repositories listed in the leaderboard.</p>
+          <a className="migrateLink guideBack" href="/">Back to leaderboard</a>
+        </section>
+      </main>
+    );
+  }
+
+  const workspace = company.repo.replace(/[^A-Za-z0-9_.-]+/g, "-");
+  const commands = [
+    `mkdir -p ~/margin-migrations/${workspace}`,
+    `cd ~/margin-migrations/${workspace}`,
+    `git clone https://github.com/${company.repo}.git source-repo`,
+    "git clone --branch upstream-main https://github.com/akshatcoder-hash/margin.git margin-toolkit",
+    "cd margin-toolkit",
+    "git checkout 8c627989a7baed932da142a0ed56ec928870d7ae",
+    "bun install",
+    "bun run migrate:mintlify -- \\",
+    `  --source ${docsSourcePath(company.configPath)} \\`,
+    "  --out ../margin-output \\",
+    "  --json ../migration-report.json",
+    "cd ..",
+    "cat migration-report.json",
+  ].join("\n");
+
+  return (
+    <main className="shell guideShell">
+      <header className="topbar">
+        <a className="brand" href="/" aria-label="Margin leaderboard home">
+          <span className="brandMark">M/</span>
+          <span>Margin</span>
+        </a>
+        <nav className="navLinks" aria-label="Guide navigation">
+          <a href="/">Leaderboard</a>
+          <a href={company.githubRepo} target="_blank" rel="noreferrer">Repository</a>
+          <a href={company.docsUrl} target="_blank" rel="noreferrer">Docs site</a>
+        </nav>
+      </header>
+
+      <section className="guideHero" aria-labelledby="guide-title">
+        <p className="eyebrow">Manual migration guide</p>
+        <h1 id="guide-title">{company.repo}</h1>
+        <p className="lede">
+          Repo-specific local instructions for converting this Mintlify documentation source with Margin’s migration CLI.
+        </p>
+      </section>
+
+      <section className="guideNotice" aria-label="Migration scope">
+        <strong>Guide only — not a hosted one-click migration.</strong>
+        <span>
+          No public hosted migration URL is verified for this repository. This page does not connect GitHub, request OAuth,
+          dispatch workflows, or modify the repository. The commands below run locally and write converted output beside the clone.
+        </span>
+      </section>
+
+      <section className="guidePanel" aria-labelledby="commands-title">
+        <h2 id="commands-title">Run the local migration</h2>
+        <p>
+          Requires Git and Bun. The source repository is cloned read-only as <code>source-repo</code>; converted files go to
+          <code>margin-output</code>, and the machine-readable report goes to <code>migration-report.json</code>.
+        </p>
+        <pre><code>{commands}</code></pre>
+      </section>
+
+      <section className="guidePanel" aria-labelledby="details-title">
+        <h2 id="details-title">What this uses</h2>
+        <ul className="guideList">
+          <li>Detected Mintlify config: <code>{company.configPath}</code></li>
+          <li>Converter source passed to the CLI: <code>{docsSourcePath(company.configPath)}</code></li>
+          <li>Margin toolkit revision: <code>8c627989a7baed932da142a0ed56ec928870d7ae</code> from the migration-enabled fork branch</li>
+          <li>Review <code>migration-report.json</code> and the generated output before copying anything into a pull request.</li>
+        </ul>
+        <a className="migrateLink guideBack" href="/">Back to leaderboard</a>
+      </section>
+    </main>
+  );
+}
+
+function Leaderboard() {
   const [queryInput, setQueryInput] = useState("");
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>("all");
   const query = queryInput.trim().toLowerCase();
@@ -203,7 +301,7 @@ function App() {
                 </td>
                 <td>
                   <a className="migrateLink" href={company.migrateUrl}>
-                    Fix & migrate
+                    Migration guide
                   </a>
                 </td>
               </tr>
@@ -242,12 +340,19 @@ function App() {
           </div>
         </dl>
         <p>
-          Generated {payload.generatedAt}. “Fix & migrate” links use the Margin migration route contract
-          <code>/migrate?repo=owner/repo</code>.
+          Generated {payload.generatedAt}. “Migration guide” links open local, repo-specific instructions at
+          <code>/migrate?repo=owner/repo</code>; they do not claim or start a hosted one-click migration.
         </p>
       </section>
     </main>
   );
+}
+
+function App() {
+  if (window.location.pathname === "/migrate") {
+    return <MigrationGuide />;
+  }
+  return <Leaderboard />;
 }
 
 export default App;

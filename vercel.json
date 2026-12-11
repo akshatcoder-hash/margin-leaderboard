@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/migrate",
+      "destination": "/index.html"
+    }
+  ]
+}
