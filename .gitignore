@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.cache/
+.taste-skill/
+*.log
+
+__pycache__/
+*.pyc

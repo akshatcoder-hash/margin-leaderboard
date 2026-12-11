@@ -1,0 +1,46 @@
+[
+  {
+    "repo": "beava-dev/beava",
+    "status": "docs-too-small",
+    "files": 1
+  },
+  {
+    "repo": "storasource/stora",
+    "status": "docs-too-small",
+    "files": 2
+  },
+  {
+    "repo": "antiptrn/opendiff",
+    "status": "docs-too-small",
+    "files": 3
+  },
+  {
+    "repo": "crease-tech/docs",
+    "status": "docs-too-small",
+    "files": 3
+  },
+  {
+    "repo": "xpert-ai/xpert-plugins",
+    "status": "docs-too-small",
+    "files": 2
+  },
+  {
+    "repo": "fabrichq-ai/ai-native-assessments",
+    "status": "config-not-mintlify"
+  },
+  {
+    "repo": "Nixtla/docs",
+    "status": "docs-too-small",
+    "files": 2
+  },
+  {
+    "repo": "answerLoops/answerLoops",
+    "status": "docs-too-small",
+    "files": 1
+  },
+  {
+    "repo": "adcontextprotocol/adcp",
+    "status": "exception",
+    "error": "Command '['git', 'sparse-checkout', 'disable']' timed out after 100 seconds"
+  }
+]
