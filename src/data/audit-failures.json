@@ -10,6 +10,11 @@
     "files": 2
   },
   {
+    "repo": "answerLoops/answerLoops",
+    "status": "docs-too-small",
+    "files": 1
+  },
+  {
     "repo": "antiptrn/opendiff",
     "status": "docs-too-small",
     "files": 3
@@ -25,18 +30,13 @@
     "files": 2
   },
   {
-    "repo": "fabrichq-ai/ai-native-assessments",
-    "status": "config-not-mintlify"
-  },
-  {
     "repo": "Nixtla/docs",
     "status": "docs-too-small",
     "files": 2
   },
   {
-    "repo": "answerLoops/answerLoops",
-    "status": "docs-too-small",
-    "files": 1
+    "repo": "fabrichq-ai/ai-native-assessments",
+    "status": "config-not-mintlify"
   },
   {
     "repo": "adcontextprotocol/adcp",

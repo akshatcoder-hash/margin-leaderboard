@@ -147,7 +147,7 @@ h1 {
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 0.8fr 1fr 1fr 1.5fr;
   border-top: 1px solid var(--ink);
   border-bottom: 1px solid var(--ink);
   background: var(--surface);
@@ -274,13 +274,14 @@ th {
   text-transform: uppercase;
 }
 
-th:nth-child(1) { width: 70px; }
-th:nth-child(2) { width: 23%; }
-th:nth-child(3) { width: 74px; }
-th:nth-child(4) { width: 82px; }
-th:nth-child(5) { width: 14%; }
-th:nth-child(6) { width: 32%; }
-th:nth-child(7) { width: 116px; }
+th:nth-child(1) { width: 62px; }
+th:nth-child(2) { width: 20%; }
+th:nth-child(3) { width: 62px; }
+th:nth-child(4) { width: 72px; }
+th:nth-child(5) { width: 12%; }
+th:nth-child(6) { width: 116px; }
+th:nth-child(7) { width: 31%; }
+th:nth-child(8) { width: 108px; }
 
 tbody tr:hover {
   background: rgb(8 127 111 / 4%);
@@ -353,6 +354,15 @@ tbody tr:last-child td {
 .gradeD { color: var(--warn); background: #f6e5d8; }
 .gradeF { color: var(--bad); background: #f4dbd6; }
 
+.capNote {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .score {
   font-size: 18px;
   font-weight: 720;
@@ -380,6 +390,25 @@ tbody tr:last-child td {
   display: block;
   height: 100%;
   background: linear-gradient(90deg, var(--accent), var(--warn), var(--bad));
+}
+
+.surfaceCell {
+  min-width: 108px;
+  color: #3c423e;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.surfaceCell strong {
+  display: block;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.1;
+}
+
+.surfaceCell span {
+  display: block;
+  margin-top: 4px;
 }
 
 .issues ol {

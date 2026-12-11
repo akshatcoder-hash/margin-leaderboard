@@ -15,6 +15,15 @@ function issueText(company: LeaderboardCompany): string {
   return company.topIssues.length > 0 ? company.topIssues.join(" ") : "No major findings";
 }
 
+function surfaceMissing(company: LeaderboardCompany): string[] {
+  const missing: string[] = [];
+  if (!company.agentSurface.llmsTxt) missing.push("llms.txt");
+  if (!company.agentSurface.llmsFullTxt) missing.push("llms-full");
+  if (!company.agentSurface.agentInstructions) missing.push("AGENTS/skill");
+  if (!company.agentSurface.markdownSurface) missing.push("markdown");
+  return missing;
+}
+
 function matches(company: LeaderboardCompany, query: string): boolean {
   const haystack = [
     company.company,
@@ -77,7 +86,7 @@ function App() {
           <h1 id="page-title">Agent Readability Index</h1>
           <p className="lede">
             The top {companies.length} startup documentation repositories running on Mintlify, scored by Margin’s
-            deterministic audit for token efficiency, agent ingestion, and metadata completeness.
+            deterministic audit plus live checks for clean llms.txt, full context exports, agent instructions, and raw markdown delivery.
           </p>
         </div>
         <div className="indexStamp" aria-label={`Average score ${averageScore.toFixed(1)}`}>
@@ -114,7 +123,7 @@ function App() {
             type="search"
             value={queryInput}
             onChange={(event) => setQueryInput(event.target.value)}
-            placeholder="Try “duplicate”, “CopilotKit”, or “missing description”"
+            placeholder="Try “duplicate”, “CopilotKit”, or “llms-full”"
           />
         </label>
         <div className="gradeFilter" aria-label="Filter by grade">
@@ -144,6 +153,7 @@ function App() {
               <th>Grade</th>
               <th>Score</th>
               <th>Token waste</th>
+              <th>Agent surface</th>
               <th>Top issues</th>
               <th>Action</th>
             </tr>
@@ -165,6 +175,7 @@ function App() {
                 </td>
                 <td>
                   <span className={`grade grade${company.grade}`}>{company.grade}</span>
+                  {company.scoreBreakdown.gradeCapApplied && <span className="capNote">capped</span>}
                 </td>
                 <td className="score">{company.score.toFixed(1)}</td>
                 <td className="wasteCell">
@@ -174,6 +185,10 @@ function App() {
                   <div className="wasteBar" aria-hidden="true">
                     <span style={{ width: `${Math.max(2, Math.min(100, company.tokenWastePct))}%` }} />
                   </div>
+                </td>
+                <td className="surfaceCell">
+                  <strong>{company.agentSurface.surfaceCount}/4</strong>
+                  <span>{surfaceMissing(company).length > 0 ? `missing ${surfaceMissing(company).join(", ")}` : "complete"}</span>
                 </td>
                 <td className="issues">
                   {company.topIssues.length > 0 ? (
@@ -212,6 +227,14 @@ function App() {
           <div>
             <dt>Overall score</dt>
             <dd>{payload.methodology.overallScore}</dd>
+          </div>
+          <div>
+            <dt>Live agent surface</dt>
+            <dd>{payload.methodology.liveAgentSurface}</dd>
+          </div>
+          <div>
+            <dt>Grade bands</dt>
+            <dd>{payload.methodology.gradeBands}</dd>
           </div>
           <div>
             <dt>Token waste</dt>

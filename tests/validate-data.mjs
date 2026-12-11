@@ -23,7 +23,22 @@ for (const row of rows) {
   assert.equal(row.migrateUrl, `/migrate?repo=${row.repo}`, `${row.repo} migration URL mismatch`);
   assert.ok(row.docsUrl.startsWith("http"), `${row.repo} missing docs URL`);
   assert.ok(Array.isArray(row.topIssues), `${row.repo} topIssues must be an array`);
+  assert.ok(row.agentSurface && typeof row.agentSurface === "object", `${row.repo} missing agentSurface`);
+  assert.ok(row.staticSignals && typeof row.staticSignals === "object", `${row.repo} missing staticSignals`);
+  assert.ok(row.scoreBreakdown && typeof row.scoreBreakdown === "object", `${row.repo} missing scoreBreakdown`);
+  assert.ok(row.agentSurface.surfaceCount >= 0 && row.agentSurface.surfaceCount <= 4, `${row.repo} invalid surface count`);
+  assert.ok(row.scoreBreakdown.surfaceScore >= 0 && row.scoreBreakdown.surfaceScore <= 100, `${row.repo} invalid surface score`);
+  assert.ok(row.scoreBreakdown.staticScore >= 0 && row.scoreBreakdown.staticScore <= 100, `${row.repo} invalid static score`);
 }
+
+const gradeCounts = rows.reduce((counts, row) => {
+  counts[row.grade] = (counts[row.grade] ?? 0) + 1;
+  return counts;
+}, {});
+assert.ok(Object.keys(gradeCounts).length >= 4, `expected a meaningful grade spread, got ${JSON.stringify(gradeCounts)}`);
+assert.ok((gradeCounts.A ?? 0) < rows.length / 2, `too many A grades for a strict rubric: ${gradeCounts.A}`);
+assert.ok(payload.methodology.liveAgentSurface.includes("/llms-full.txt"), "methodology must document llms-full.txt probing");
+assert.ok(payload.methodology.gradeBands.includes("capped at B"), "methodology must document the A-grade cap");
 
 const csvPath = new URL("../leaderboard-outreach.csv", import.meta.url);
 assert.ok(existsSync(csvPath), "leaderboard-outreach.csv is missing");
